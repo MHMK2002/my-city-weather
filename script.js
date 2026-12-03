@@ -5,6 +5,8 @@ const message = document.getElementById("message");
 const citySection = document.getElementById("city-section");
 const cityList = document.getElementById("city-list");
 const currentCard = document.getElementById("current-card");
+const forecastSection = document.getElementById("forecast-section");
+const forecastList = document.getElementById("forecast-list");
 
 // جدول کدهای وضعیت هوا (WMO)؛ فقط همین یک جا نوشته شده و همه‌جا از آن استفاده می‌شود
 const weatherCodes = [
@@ -54,6 +56,7 @@ function hideMessage() {
 function hideResults() {
   citySection.classList.add("hidden");
   currentCard.classList.add("hidden");
+  forecastSection.classList.add("hidden");
 }
 
 // گرفتن یک آدرس با fetch و برگرداندن پاسخ JSON آن
@@ -135,6 +138,7 @@ async function showWeather(city) {
     const data = await getJson(url);
     hideMessage();
     showCurrent(city, data.current);
+    showForecast(data.daily);
   } catch (error) {
     showMessage("در دریافت وضعیت هوا مشکلی پیش آمد.", "error");
   }
@@ -176,3 +180,38 @@ searchForm.addEventListener("submit", function (event) {
 
   searchCity(cityName);
 });
+
+// نام روز هفته را به فارسی برمی‌گرداند (مثلاً «پنجشنبه»)
+function getDayName(dateText) {
+  // با اضافه کردن T00:00 تاریخ به وقت محلی خوانده می‌شود و روز جابه‌جا نمی‌شود
+  return new Date(dateText + "T00:00").toLocaleDateString("fa-IR", { weekday: "long" });
+}
+
+// ساختن هفت کارت کوچک پیش‌بینی؛ daily یک شیء از آرایه‌هاست و روز i در خانه‌ی i هر آرایه است
+function showForecast(daily) {
+  forecastList.innerHTML = "";
+
+  for (let i = 0; i < daily.time.length; i++) {
+    const info = getWeatherInfo(daily.weather_code[i]);
+    const rain = daily.precipitation_probability_max[i];
+
+    // برای کارت اول به جای نام روز «امروز» می‌نویسیم
+    const dayName = i === 0 ? "امروز" : getDayName(daily.time[i]);
+
+    const card = document.createElement("div");
+    card.className = i === 0 ? "day-card today" : "day-card";
+    card.innerHTML = `
+      <span class="day-name">${dayName}</span>
+      <span class="day-icon" title="${info.text}">${info.icon}</span>
+      <span class="day-text">${info.text}</span>
+      <span class="day-temps">
+        <span class="day-max" title="بیشترین دما">${toPersianNumber(daily.temperature_2m_max[i])}°</span>
+        <span class="day-min" title="کمترین دما">${toPersianNumber(daily.temperature_2m_min[i])}°</span>
+      </span>
+      <span class="day-rain" title="احتمال بارش">💧 ${rain === null ? "-" : toPersianNumber(rain) + "٪"}</span>
+    `;
+    forecastList.appendChild(card);
+  }
+
+  forecastSection.classList.remove("hidden");
+}

@@ -247,6 +247,78 @@ body {
   font-size: 1.2rem;
 }
 
+/* عنوان بخش پیش‌بینی */
+.forecast-section h2 {
+  font-size: 1.1rem;
+  margin: 28px 0 12px;
+}
+
+/* هفت کارت پیش‌بینی در یک ردیف با grid */
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* هر کارت کوچک پیش‌بینی؛ محتوا زیر هم و وسط‌چین */
+.day-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 6px;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+/* کارت امروز با لبه‌ی آبی مشخص می‌شود */
+.day-card.today {
+  border-color: var(--primary);
+}
+
+/* نام روز هفته */
+.day-name {
+  font-weight: 700;
+}
+
+/* نماد وضعیت هوا در کارت کوچک */
+.day-icon {
+  font-size: 2rem;
+  line-height: 1.4;
+}
+
+/* توضیح کوتاه وضعیت هوا */
+.day-text {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* بیشترین و کمترین دما کنار هم */
+.day-temps {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* بیشترین دما پررنگ */
+.day-max {
+  font-weight: 700;
+}
+
+/* کمترین دما کم‌رنگ */
+.day-min {
+  color: var(--muted);
+}
+
+/* احتمال بارش */
+.day-rain {
+  font-size: 0.85rem;
+  color: var(--primary);
+}
+
 /* پانویس پایین صفحه */
 .site-footer {
   text-align: center;
