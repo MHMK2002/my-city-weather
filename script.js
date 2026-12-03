@@ -230,27 +230,6 @@ function showCurrent(city, current) {
   currentCard.classList.remove("hidden");
 }
 
-// ارسال فرم با دکمه یا Enter؛ جلوی بارگذاری دوباره‌ی صفحه را می‌گیریم
-searchForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  // اگر هنوز منتظر جواب درخواست قبلی هستیم، کاری نمی‌کنیم
-  if (searchButton.disabled) {
-    return;
-  }
-
-  const cityName = cityInput.value.trim();
-
-  // اگر کادر خالی باشد هیچ درخواستی فرستاده نمی‌شود
-  if (cityName === "") {
-    hideResults();
-    showMessage("لطفاً نام یک شهر را وارد کنید.", "error");
-    return;
-  }
-
-  searchCity(cityName);
-});
-
 // نام روز هفته را به فارسی برمی‌گرداند (مثلاً «پنجشنبه»)
 function getDayName(dateText) {
   // با اضافه کردن T00:00 تاریخ به وقت محلی خوانده می‌شود و روز جابه‌جا نمی‌شود
@@ -285,3 +264,24 @@ function showForecast(daily) {
 
   forecastSection.classList.remove("hidden");
 }
+
+// ارسال فرم با دکمه یا Enter؛ جلوی بارگذاری دوباره‌ی صفحه را می‌گیریم
+searchForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  // اگر هنوز منتظر جواب درخواست قبلی هستیم، کاری نمی‌کنیم
+  if (searchButton.disabled) {
+    return;
+  }
+
+  const cityName = cityInput.value.trim();
+
+  // اگر کادر خالی باشد هیچ درخواستی فرستاده نمی‌شود
+  if (cityName === "") {
+    hideResults();
+    showMessage("لطفاً نام یک شهر را وارد کنید.", "error");
+    return;
+  }
+
+  searchCity(cityName);
+});
