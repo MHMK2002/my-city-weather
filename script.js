@@ -15,6 +15,36 @@ function hideMessage() {
   message.className = "message hidden";
 }
 
+// گرفتن یک آدرس با fetch و برگرداندن پاسخ JSON آن
+async function getJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("پاسخ سرور درست نبود");
+  }
+  return await response.json();
+}
+
+// جستجوی نام شهر با رابط اول (پیدا کردن شهر)
+async function searchCity(cityName) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
+
+  showMessage("در حال جستجوی شهر ...", "info");
+
+  try {
+    const data = await getJson(url);
+
+    // وقتی شهری پیدا نشود پاسخ 200 است ولی فیلد results ندارد
+    if (!data.results) {
+      showMessage("شهری با این نام پیدا نشد", "error");
+      return;
+    }
+
+    showMessage(data.results.length + " شهر پیدا شد.", "info");
+  } catch (error) {
+    showMessage("در دریافت اطلاعات مشکلی پیش آمد.", "error");
+  }
+}
+
 // ارسال فرم با دکمه یا Enter؛ جلوی بارگذاری دوباره‌ی صفحه را می‌گیریم
 searchForm.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -27,5 +57,5 @@ searchForm.addEventListener("submit", function (event) {
     return;
   }
 
-  showMessage("جستجو برای «" + cityName + "» ...", "info");
+  searchCity(cityName);
 });
