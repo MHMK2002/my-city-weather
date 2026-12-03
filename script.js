@@ -110,8 +110,8 @@ async function searchCity(cityName) {
   try {
     const data = await getJson(url);
 
-    // وقتی شهری پیدا نشود پاسخ 200 است ولی فیلد results ندارد
-    if (!data.results) {
+    // وقتی شهری پیدا نشود پاسخ 200 است ولی فیلد results ندارد (یا خالی است)
+    if (!data.results || data.results.length === 0) {
       showMessage("شهری با این نام پیدا نشد", "error");
       return;
     }
