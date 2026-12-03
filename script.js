@@ -74,7 +74,7 @@ async function getJson(url) {
   try {
     response = await fetch(url);
   } catch (error) {
-    // fetch فقط وقتی خطا می‌دهد که اصلاً به سرور نرسیم (مثلاً اینترنت قطع است)
+    // fetch وقتی خطا می‌دهد که پاسخی از سرور نرسد (مثلاً اینترنت قطع است)
     throw new Error("ارتباط با سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.");
   }
 
@@ -83,7 +83,12 @@ async function getJson(url) {
     throw new Error("سرور پاسخ درستی نداد (کد " + toPersianNumber(response.status) + "). لطفاً کمی بعد دوباره تلاش کنید.");
   }
 
-  return await response.json();
+  // اگر پاسخ JSON درستی نبود، پیام انگلیسی مرورگر را به کاربر نشان نمی‌دهیم
+  try {
+    return await response.json();
+  } catch (error) {
+    throw new Error("پاسخ سرور قابل خواندن نبود. لطفاً کمی بعد دوباره تلاش کنید.");
+  }
 }
 
 // جستجوی نام شهر با رابط اول (پیدا کردن شهر)
@@ -136,8 +141,12 @@ function showCityList(cities) {
     button.append(name, place);
 
     // با کلیک روی هر گزینه هوای همان شهر نشان داده می‌شود
-    button.addEventListener("click", function () {
-      showWeather(city);
+    button.addEventListener("click", async function () {
+      try {
+        await showWeather(city);
+      } catch (error) {
+        showMessage("نمایش هوای این شهر ممکن نشد. لطفاً دوباره تلاش کنید.", "error");
+      }
     });
 
     const item = document.createElement("li");
@@ -155,20 +164,25 @@ function getCacheKey(city) {
 
 // خواندن داده‌ی ذخیره شده؛ اگر نبود یا خراب بود null برمی‌گرداند
 function readCache(key) {
-  const saved = localStorage.getItem(key);
-  if (!saved) {
-    return null;
-  }
   try {
-    return JSON.parse(saved);
+    const saved = JSON.parse(localStorage.getItem(key));
+    // داده‌ای که شکل درستی ندارد را نادیده می‌گیریم
+    if (saved && saved.time && saved.data && saved.data.current && saved.data.daily) {
+      return saved;
+    }
   } catch (error) {
-    return null;
+    // اگر localStorage در دسترس نبود یا داده خراب بود، مثل نبودن داده رفتار می‌کنیم
   }
+  return null;
 }
 
 // ذخیره‌ی پاسخ رابط دوم همراه با زمان دریافت آن
 function saveCache(key, data) {
-  localStorage.setItem(key, JSON.stringify({ time: Date.now(), data: data }));
+  try {
+    localStorage.setItem(key, JSON.stringify({ time: Date.now(), data: data }));
+  } catch (error) {
+    // اگر حافظه پر یا بسته بود فقط ذخیره نمی‌شود و هوا باز هم نشان داده می‌شود
+  }
 }
 
 // گرفتن هوای شهر انتخاب شده (از حافظه‌ی موقت یا رابط دوم) و نمایش آن
@@ -196,11 +210,11 @@ async function showWeather(city) {
 
   try {
     const data = await getJson(url);
-    // داده‌ی قبلی این شهر (اگر بود) با داده‌ی تازه جایگزین می‌شود
-    saveCache(key, data);
     hideMessage();
     showCurrent(city, data.current);
     showForecast(data.daily);
+    // داده‌ی قبلی این شهر (اگر بود) با داده‌ی تازه جایگزین می‌شود
+    saveCache(key, data);
   } catch (error) {
     showMessage(error.message, "error");
   } finally {
