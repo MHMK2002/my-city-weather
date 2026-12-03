@@ -44,6 +44,14 @@ function toPersianNumber(value) {
   return (rounded === 0 ? 0 : rounded).toLocaleString("fa-IR");
 }
 
+// نوشتن دما با یکای درجه‌ی سلسیوس؛ اگر مقدار نبود خط تیره می‌گذارد
+function formatTemperature(value) {
+  if (value === null || value === undefined) {
+    return "-";
+  }
+  return toPersianNumber(value) + "°C";
+}
+
 // نمایش یک پیام در بخش پیام‌ها؛ type یکی از "info" یا "error" است
 function showMessage(text, type) {
   message.textContent = text;
@@ -229,8 +237,8 @@ function showCurrent(city, current) {
   document.getElementById("current-city").textContent = [city.name, city.country].filter(Boolean).join("، ");
   document.getElementById("current-text").textContent = info.text;
   document.getElementById("current-icon").textContent = info.icon;
-  document.getElementById("current-temp").textContent = toPersianNumber(current.temperature_2m) + "°";
-  document.getElementById("current-feels").textContent = toPersianNumber(current.apparent_temperature) + "°";
+  document.getElementById("current-temp").textContent = formatTemperature(current.temperature_2m);
+  document.getElementById("current-feels").textContent = formatTemperature(current.apparent_temperature);
   document.getElementById("current-humidity").textContent = toPersianNumber(current.relative_humidity_2m) + "٪";
   document.getElementById("current-wind").textContent = toPersianNumber(current.wind_speed_10m) + " کیلومتر بر ساعت";
 
@@ -268,8 +276,8 @@ function showForecast(daily) {
       <span class="day-icon" title="${info.text}">${info.icon}</span>
       <span class="day-text">${info.text}</span>
       <span class="day-temps">
-        <span class="day-max" title="بیشترین دما">${toPersianNumber(daily.temperature_2m_max[i])}°</span>
-        <span class="day-min" title="کمترین دما">${toPersianNumber(daily.temperature_2m_min[i])}°</span>
+        <span class="day-max" title="بیشترین دما">${formatTemperature(daily.temperature_2m_max[i])}</span>
+        <span class="day-min" title="کمترین دما">${formatTemperature(daily.temperature_2m_min[i])}</span>
       </span>
       <span class="day-rain" title="احتمال بارش">💧 ${rain === null ? "-" : toPersianNumber(rain) + "٪"}</span>
     `;
