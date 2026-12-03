@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>هوای شهر من</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>هوای شهر من</h1>
+    <p>هوای امروز و پیش‌بینی هفت روز آینده‌ی شهر خودتان را ببینید</p>
+  </header>
+
+  <main class="container">
+    <!-- فرم جستجوی شهر -->
+    <form id="search-form" class="search-form">
+      <input type="text" id="city-input" placeholder="نام شهر را بنویسید، مثلاً تبریز" autocomplete="off">
+      <button type="submit" id="search-button">جستجو</button>
+    </form>
+
+    <!-- بخش پیام‌ها (خطا، انتظار و ...) -->
+    <p id="message" class="message hidden" aria-live="polite"></p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
