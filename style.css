@@ -337,3 +337,88 @@ body {
 .hidden {
   display: none;
 }
+
+/* صفحه‌های باریک‌تر از ۶۰۰ پیکسل (مثل گوشی) */
+@media (max-width: 600px) {
+  /* سربرگ و عنوان کوچک‌تر */
+  .site-header {
+    padding: 28px 16px 80px;
+  }
+
+  .site-header h1 {
+    font-size: 1.7rem;
+  }
+
+  /* دکمه‌ی جستجو باریک‌تر تا جای کادر متن تنگ نشود */
+  .search-form button {
+    padding: 10px 18px;
+  }
+
+  /* فاصله‌ی داخلی کمتر و دمای کوچک‌تر در کارت اصلی */
+  .current-card {
+    padding: 20px;
+  }
+
+  .current-temp {
+    font-size: 3.4rem;
+  }
+
+  .current-icon {
+    font-size: 3.2rem;
+  }
+
+  /* جعبه‌های کارت اصلی زیر هم؛ عنوان یک طرف و مقدار طرف دیگر */
+  .details li {
+    flex-basis: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* کارت‌های پیش‌بینی زیر هم قرار می‌گیرند */
+  .forecast-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  /* هر کارت پیش‌بینی یک ردیف افقی می‌شود؛ نام روز و توضیح زیر هم در ستون اول */
+  .day-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.4rem 4.2rem 3.8rem;
+    grid-template-areas:
+      "name icon temps rain"
+      "text icon temps rain";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 0;
+    padding: 8px 14px;
+    text-align: start;
+  }
+
+  /* جای هر بخش کارت در ردیف */
+  .day-name {
+    grid-area: name;
+  }
+
+  /* نماد کوچک‌تر در ردیف پیش‌بینی */
+  .day-icon {
+    grid-area: icon;
+    font-size: 1.6rem;
+  }
+
+  /* توضیح وضعیت هوا زیر نام روز */
+  .day-text {
+    grid-area: text;
+  }
+
+  /* دماها در ردیف افقی فاصله‌ی بالا لازم ندارند */
+  .day-temps {
+    grid-area: temps;
+    margin-top: 0;
+  }
+
+  /* احتمال بارش در ستون آخر */
+  .day-rain {
+    grid-area: rain;
+  }
+}
