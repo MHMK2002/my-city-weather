@@ -339,7 +339,7 @@ body {
 }
 
 /* صفحه‌های باریک‌تر از ۶۰۰ پیکسل (مثل گوشی) */
-@media (max-width: 600px) {
+@media (max-width: 599px) {
   /* فاصله‌ی کمتر در سربرگ */
   .site-header {
     padding: 28px 16px 80px;
