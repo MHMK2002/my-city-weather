@@ -1,3 +1,6 @@
+// مدت اعتبار داده‌ی ذخیره شده: ۳۰ دقیقه (به میلی‌ثانیه)
+const CACHE_LIFETIME = 30 * 60 * 1000;
+
 // عناصر صفحه که در کد با آن‌ها کار داریم
 const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
@@ -127,15 +130,55 @@ function showCityList(cities) {
   citySection.classList.remove("hidden");
 }
 
-// گرفتن هوای شهر انتخاب شده از رابط دوم و نمایش آن
+// کلید ذخیره در localStorage از مختصات شهر ساخته می‌شود، نه از متنی که کاربر تایپ کرده
+function getCacheKey(city) {
+  return "weather_" + city.latitude + "_" + city.longitude;
+}
+
+// خواندن داده‌ی ذخیره شده؛ اگر نبود یا خراب بود null برمی‌گرداند
+function readCache(key) {
+  const saved = localStorage.getItem(key);
+  if (!saved) {
+    return null;
+  }
+  try {
+    return JSON.parse(saved);
+  } catch (error) {
+    return null;
+  }
+}
+
+// ذخیره‌ی پاسخ رابط دوم همراه با زمان دریافت آن
+function saveCache(key, data) {
+  localStorage.setItem(key, JSON.stringify({ time: Date.now(), data: data }));
+}
+
+// گرفتن هوای شهر انتخاب شده (از حافظه‌ی موقت یا رابط دوم) و نمایش آن
 async function showWeather(city) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+  const key = getCacheKey(city);
+  const saved = readCache(key);
 
   hideResults();
+
+  // اگر داده‌ی این شهر کمتر از ۳۰ دقیقه پیش گرفته شده، درخواست تازه نمی‌فرستیم
+  if (saved && Date.now() - saved.time < CACHE_LIFETIME) {
+    const minutes = Math.floor((Date.now() - saved.time) / 60000);
+    const ago = minutes === 0 ? "کمتر از یک دقیقه" : toPersianNumber(minutes) + " دقیقه";
+
+    showCurrent(city, saved.data.current);
+    showForecast(saved.data.daily);
+    showMessage("این اطلاعات از حافظه‌ی موقت خوانده شد و " + ago + " پیش گرفته شده است.", "info");
+    return;
+  }
+
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+
   showMessage("در حال دریافت وضعیت هوا ...", "info");
 
   try {
     const data = await getJson(url);
+    // داده‌ی قبلی این شهر (اگر بود) با داده‌ی تازه جایگزین می‌شود
+    saveCache(key, data);
     hideMessage();
     showCurrent(city, data.current);
     showForecast(data.daily);
