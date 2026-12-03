@@ -105,6 +105,12 @@ body {
   background: var(--primary-dark);
 }
 
+/* دکمه‌ی غیرفعال در زمان انتظار برای پاسخ سرور */
+.search-form button:disabled {
+  background: #9aa9c4;
+  cursor: wait;
+}
+
 /* جعبه‌ی پیام زیر فرم (حالت عادی آبی است) */
 .message {
   margin-top: 16px;

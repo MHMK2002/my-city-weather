@@ -4,6 +4,7 @@ const CACHE_LIFETIME = 30 * 60 * 1000;
 // عناصر صفحه که در کد با آن‌ها کار داریم
 const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
+const searchButton = document.getElementById("search-button");
 const message = document.getElementById("message");
 const citySection = document.getElementById("city-section");
 const cityList = document.getElementById("city-list");
@@ -62,12 +63,26 @@ function hideResults() {
   forecastSection.classList.add("hidden");
 }
 
-// گرفتن یک آدرس با fetch و برگرداندن پاسخ JSON آن
+// غیرفعال کردن دکمه‌ی جستجو در زمان انتظار تا کاربر دو بار درخواست نفرستد
+function setLoading(isLoading) {
+  searchButton.disabled = isLoading;
+}
+
+// گرفتن یک آدرس با fetch و برگرداندن پاسخ JSON آن؛ برای هر مشکل یک پیام فارسی می‌سازد
 async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error("پاسخ سرور درست نبود");
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    // fetch فقط وقتی خطا می‌دهد که اصلاً به سرور نرسیم (مثلاً اینترنت قطع است)
+    throw new Error("ارتباط با سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.");
   }
+
+  // سرور جواب داده ولی با کد خطا (مثلاً ۴۰۰ یا ۵۰۰)
+  if (!response.ok) {
+    throw new Error("سرور پاسخ درستی نداد (کد " + toPersianNumber(response.status) + "). لطفاً کمی بعد دوباره تلاش کنید.");
+  }
+
   return await response.json();
 }
 
@@ -77,6 +92,7 @@ async function searchCity(cityName) {
 
   hideResults();
   showMessage("در حال جستجوی شهر ...", "info");
+  setLoading(true);
 
   try {
     const data = await getJson(url);
@@ -95,7 +111,9 @@ async function searchCity(cityName) {
       showCityList(data.results);
     }
   } catch (error) {
-    showMessage("در دریافت اطلاعات مشکلی پیش آمد.", "error");
+    showMessage(error.message, "error");
+  } finally {
+    setLoading(false);
   }
 }
 
@@ -174,6 +192,7 @@ async function showWeather(city) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
 
   showMessage("در حال دریافت وضعیت هوا ...", "info");
+  setLoading(true);
 
   try {
     const data = await getJson(url);
@@ -183,7 +202,9 @@ async function showWeather(city) {
     showCurrent(city, data.current);
     showForecast(data.daily);
   } catch (error) {
-    showMessage("در دریافت وضعیت هوا مشکلی پیش آمد.", "error");
+    showMessage(error.message, "error");
+  } finally {
+    setLoading(false);
   }
 }
 
@@ -213,10 +234,16 @@ function showCurrent(city, current) {
 searchForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
+  // اگر هنوز منتظر جواب درخواست قبلی هستیم، کاری نمی‌کنیم
+  if (searchButton.disabled) {
+    return;
+  }
+
   const cityName = cityInput.value.trim();
 
   // اگر کادر خالی باشد هیچ درخواستی فرستاده نمی‌شود
   if (cityName === "") {
+    hideResults();
     showMessage("لطفاً نام یک شهر را وارد کنید.", "error");
     return;
   }
