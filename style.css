@@ -168,7 +168,7 @@ body {
   background: #f5f8ff;
 }
 
-/* کارت بزرگ هوای فعلی */
+/* کارت بزرگ هوای فعلی (ظاهر پیش‌فرض برای روز) */
 .current-card {
   margin-top: 24px;
   padding: 24px 28px;
@@ -176,6 +176,12 @@ body {
   color: #0f2a4a;
   background: linear-gradient(135deg, #fde68a, #bae6fd 55%, #7dd3fc);
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* ظاهر شب کارت؛ جاوااسکریپت فقط همین کلاس را اضافه یا حذف می‌کند */
+.current-card.night {
+  color: #e6ecff;
+  background: linear-gradient(135deg, #0b1026, #1e293b 50%, #312e81);
 }
 
 /* بالای کارت: نام شهر در یک طرف و نماد هوا در طرف دیگر */
@@ -229,6 +235,11 @@ body {
   border-radius: 12px;
   font-size: 0.9rem;
   background: rgba(255, 255, 255, 0.45);
+}
+
+/* جعبه‌های کارت در حالت شب کم‌رنگ‌تر و تیره‌تر */
+.current-card.night .details li {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* مقدار هر جعبه پررنگ‌تر */

@@ -6,6 +6,31 @@ const citySection = document.getElementById("city-section");
 const cityList = document.getElementById("city-list");
 const currentCard = document.getElementById("current-card");
 
+// جدول کدهای وضعیت هوا (WMO)؛ فقط همین یک جا نوشته شده و همه‌جا از آن استفاده می‌شود
+const weatherCodes = [
+  { codes: [0], text: "صاف", icon: "☀️" },
+  { codes: [1, 2], text: "کمی ابری", icon: "🌤️" },
+  { codes: [3], text: "ابری", icon: "☁️" },
+  { codes: [45, 48], text: "مه", icon: "🌫️" },
+  { codes: [51, 53, 55, 56, 57], text: "نم‌نم باران", icon: "🌦️" },
+  { codes: [61, 63, 65, 66, 67], text: "باران", icon: "🌧️" },
+  { codes: [71, 73, 75, 77], text: "برف", icon: "❄️" },
+  { codes: [80, 81, 82], text: "رگبار باران", icon: "☔" },
+  { codes: [85, 86], text: "رگبار برف", icon: "🌨️" },
+  { codes: [95, 96, 99], text: "رعد و برق", icon: "⛈️" },
+];
+
+// پیدا کردن توضیح فارسی و نماد یک کد وضعیت هوا
+function getWeatherInfo(code) {
+  for (const item of weatherCodes) {
+    if (item.codes.includes(code)) {
+      return item;
+    }
+  }
+  // کدی که در جدول نیست
+  return { text: "نامشخص", icon: "❔" };
+}
+
 // گرد کردن عدد و نوشتن آن با رقم‌های فارسی
 function toPersianNumber(value) {
   const rounded = Math.round(value);
@@ -117,12 +142,22 @@ async function showWeather(city) {
 
 // پر کردن کارت بزرگ هوای فعلی
 function showCurrent(city, current) {
+  const info = getWeatherInfo(current.weather_code);
+
   document.getElementById("current-city").textContent = [city.name, city.country].filter(Boolean).join("، ");
-  document.getElementById("current-text").textContent = "کد وضعیت هوا: " + current.weather_code;
+  document.getElementById("current-text").textContent = info.text;
+  document.getElementById("current-icon").textContent = info.icon;
   document.getElementById("current-temp").textContent = toPersianNumber(current.temperature_2m) + "°";
   document.getElementById("current-feels").textContent = toPersianNumber(current.apparent_temperature) + "°";
   document.getElementById("current-humidity").textContent = toPersianNumber(current.relative_humidity_2m) + "٪";
   document.getElementById("current-wind").textContent = toPersianNumber(current.wind_speed_10m) + " کیلومتر بر ساعت";
+
+  // روز یا شب: فقط کلاس night اضافه یا حذف می‌شود و رنگ‌ها در CSS هستند
+  if (current.is_day === 1) {
+    currentCard.classList.remove("night");
+  } else {
+    currentCard.classList.add("night");
+  }
 
   currentCard.classList.remove("hidden");
 }
