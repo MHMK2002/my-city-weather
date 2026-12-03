@@ -168,6 +168,74 @@ body {
   background: #f5f8ff;
 }
 
+/* کارت بزرگ هوای فعلی */
+.current-card {
+  margin-top: 24px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  color: #0f2a4a;
+  background: linear-gradient(135deg, #fde68a, #bae6fd 55%, #7dd3fc);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* بالای کارت: نام شهر در یک طرف و نماد هوا در طرف دیگر */
+.current-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* نام شهر و کشور */
+.current-top h2 {
+  font-size: 1.5rem;
+}
+
+/* توضیح فارسی وضعیت هوا */
+.current-text {
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+
+/* نماد بزرگ وضعیت هوا */
+.current-icon {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+/* دمای فعلی با اندازه‌ی درشت */
+.current-temp {
+  font-size: 4.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 8px 0 18px;
+}
+
+/* سه جعبه‌ی کوچک پایین کارت (دمای احساسی، رطوبت، باد) */
+.details {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* هر جعبه: عنوان در یک خط و مقدار در خط بعد */
+.details li {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* مقدار هر جعبه پررنگ‌تر */
+.details strong {
+  font-size: 1.2rem;
+}
+
 /* پانویس پایین صفحه */
 .site-footer {
   text-align: center;

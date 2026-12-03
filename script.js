@@ -4,6 +4,14 @@ const cityInput = document.getElementById("city-input");
 const message = document.getElementById("message");
 const citySection = document.getElementById("city-section");
 const cityList = document.getElementById("city-list");
+const currentCard = document.getElementById("current-card");
+
+// گرد کردن عدد و نوشتن آن با رقم‌های فارسی
+function toPersianNumber(value) {
+  const rounded = Math.round(value);
+  // برای اینکه «-۰» نمایش داده نشود
+  return (rounded === 0 ? 0 : rounded).toLocaleString("fa-IR");
+}
 
 // نمایش یک پیام در بخش پیام‌ها؛ type یکی از "info" یا "error" است
 function showMessage(text, type) {
@@ -20,6 +28,7 @@ function hideMessage() {
 // پنهان کردن نتیجه‌های قبلی پیش از یک جستجوی تازه
 function hideResults() {
   citySection.classList.add("hidden");
+  currentCard.classList.add("hidden");
 }
 
 // گرفتن یک آدرس با fetch و برگرداندن پاسخ JSON آن
@@ -49,7 +58,7 @@ async function searchCity(cityName) {
 
     if (data.results.length === 1) {
       // فقط یک شهر پیدا شد؛ مستقیم سراغ هوای آن می‌رویم
-      showWeather(data.results[0]);
+      await showWeather(data.results[0]);
     } else {
       hideMessage();
       showCityList(data.results);
@@ -90,10 +99,32 @@ function showCityList(cities) {
   citySection.classList.remove("hidden");
 }
 
-// نمایش هوای شهر انتخاب شده (فعلاً فقط نام شهر)
-function showWeather(city) {
+// گرفتن هوای شهر انتخاب شده از رابط دوم و نمایش آن
+async function showWeather(city) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+
   hideResults();
-  showMessage("شهر انتخاب شده: " + city.name + "، " + city.country, "info");
+  showMessage("در حال دریافت وضعیت هوا ...", "info");
+
+  try {
+    const data = await getJson(url);
+    hideMessage();
+    showCurrent(city, data.current);
+  } catch (error) {
+    showMessage("در دریافت وضعیت هوا مشکلی پیش آمد.", "error");
+  }
+}
+
+// پر کردن کارت بزرگ هوای فعلی
+function showCurrent(city, current) {
+  document.getElementById("current-city").textContent = [city.name, city.country].filter(Boolean).join("، ");
+  document.getElementById("current-text").textContent = "کد وضعیت هوا: " + current.weather_code;
+  document.getElementById("current-temp").textContent = toPersianNumber(current.temperature_2m) + "°";
+  document.getElementById("current-feels").textContent = toPersianNumber(current.apparent_temperature) + "°";
+  document.getElementById("current-humidity").textContent = toPersianNumber(current.relative_humidity_2m) + "٪";
+  document.getElementById("current-wind").textContent = toPersianNumber(current.wind_speed_10m) + " کیلومتر بر ساعت";
+
+  currentCard.classList.remove("hidden");
 }
 
 // ارسال فرم با دکمه یا Enter؛ جلوی بارگذاری دوباره‌ی صفحه را می‌گیریم
